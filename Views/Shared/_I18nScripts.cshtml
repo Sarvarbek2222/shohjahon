@@ -6,6 +6,16 @@
 <script src="/Lang/Texts?v=@Texts.Version"></script>
 <script src="~/js/i18n.js" asp-append-version="true"></script>
 
+@* 🎄 Yangi yil mavsumi (10-dekabr — 15-yanvar, Toshkent vaqti): gulchambar chiroqlar va logoda Qorbobo shapkasi *@
+@{
+    var xmDay = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, DailyReportService.Zone);
+    var xmSeason = (xmDay.Month == 12 && xmDay.Day >= 10) || (xmDay.Month == 1 && xmDay.Day <= 15);
+}
+@if (xmSeason)
+{
+    <script src="~/js/winter.js" asp-append-version="true" defer></script>
+}
+
 @* Onlayn holati: ochiq sahifa (tab ko'rinib turganda) har daqiqada ping yuboradi — admin o'quvchini "onlayn" ko'radi *@
 @if (User.Identity?.IsAuthenticated == true)
 {
