@@ -17,7 +17,7 @@
         ".xm-bulb.b1{animation-delay:.6s}.xm-bulb.b2{animation-delay:1.2s}" +
         ".xm-bulb ellipse{filter:drop-shadow(0 0 3px currentColor)}" +
         "@keyframes xmBlink{50%{opacity:.3}}" +
-        ".xm-hat{display:block!important;position:absolute;pointer-events:none;z-index:6;line-height:0;font-style:normal;transform:rotate(8deg);transform-origin:50% 80%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}" +
+        ".xm-hat{display:block!important;position:absolute;pointer-events:none;z-index:6;line-height:0;font-style:normal;transform:rotate(18deg);transform-origin:50% 81.25%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}" +
         "@media (prefers-reduced-motion:reduce){.xm-bulb{animation:none}}";
     document.head.appendChild(css);
 
@@ -64,21 +64,28 @@
             host.appendChild(h);
             logo.__xmHat = h;
         }
-        // Qaytarma logoning tepa chetidan biroz pastda — shapka boshga kiyilgandek turadi
-        var w = logo.offsetWidth, lh = logo.offsetHeight || w;
-        var size = w * 1.12, hatH = size * 0.8, brim = 0.81;   // qaytarma markazi — shapka balandligining 81% ida
-        var overlap = 0.16;                                     // qaytarma logoning yuqori 16% ini yopadi
-        var lift = hatH * brim - lh * overlap;
-        // Logo ekranning eng tepasida bo'lsa — shapka chiqib ketmasin: chuqurroq kiyiladi va biroz kichrayadi
-        var room = logo.getBoundingClientRect().top + window.scrollY;
-        if (room < lift) {
-            overlap = 0.26; size = w * 1.0; hatH = size * 0.8;
-            lift = Math.min(hatH * brim - lh * overlap, Math.max(room - 1, 0));
-        }
-        h.style.width = size + "px";
-        h.style.left = (logo.offsetLeft + (w - size) / 2 + w * 0.04) + "px";
-        h.style.top = (logo.offsetTop - lift) + "px";
+        // Avatar shapkasi: 18° o'ngga qiyshaygan, oq qaytarmasi doira logoning tepa-o'ng chetiga urinma bo'lib yotadi
+        // (faqat chetini yopadi), uchi o'ngga osilib turadi. Hisob doira geometriyasidan:
+        // urinish nuqtasi P = markaz + R·(sin18°, −cos18°), qaytarma qalinligining yarmicha ichkariga suriladi.
+        var W = logo.offsetWidth;
         h.firstChild.style.width = "100%";
+        function place(k, down) {                    // k — shapka o'lchami (logo kengligining 0.9·k qismi), down — chuqurroq kiyish (px)
+            var hw = W * 0.9 * k, hh = hw * 0.8;     // shapka o'lchami (viewBox 100×80)
+            var bx = hw * 0.5, by = hh * 0.8125;     // qaytarma markazi shapka ichida
+            var a = 18 * Math.PI / 180, R = W / 2, inset = hh * 0.1125;
+            var px = R + R * Math.sin(a) - inset * Math.sin(a);
+            var py = R - R * Math.cos(a) + inset * Math.cos(a);
+            h.style.width = hw + "px";
+            h.style.left = (logo.offsetLeft + px - bx) + "px";
+            h.style.top = (logo.offsetTop + py - by + (down || 0)) + "px";
+        }
+        // Logo sahifaning eng tepasida bo'lsa — shapka ekrandan chiqmasin: avval 80% gacha kichrayadi,
+        // yetmasa biroz chuqurroq kiyiladi (juda kichrayib, ko'rinmay qolmasin)
+        var k = 1;
+        place(k);
+        var over = function () { return -(h.getBoundingClientRect().top + window.scrollY); };
+        while (k > 0.8 && over() > 0) { k -= 0.05; place(k); }
+        if (over() > 0) place(k, over() + 1);
     }
 
     function paint() {
