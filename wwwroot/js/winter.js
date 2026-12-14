@@ -17,13 +17,18 @@
         ".xm-bulb.b1{animation-delay:.6s}.xm-bulb.b2{animation-delay:1.2s}" +
         ".xm-bulb ellipse{filter:drop-shadow(0 0 3px currentColor)}" +
         "@keyframes xmBlink{50%{opacity:.3}}" +
-        ".xm-hat{position:absolute;pointer-events:none;z-index:6;transform:rotate(-16deg);transform-origin:70% 90%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}" +
+        ".xm-hat{display:block!important;position:absolute;pointer-events:none;z-index:6;line-height:0;font-style:normal;transform:rotate(8deg);transform-origin:50% 80%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}" +
         "@media (prefers-reduced-motion:reduce){.xm-bulb{animation:none}}";
     document.head.appendChild(css);
 
-    var HAT = '<svg viewBox="0 0 60 50" aria-hidden="true"><path d="M6 40 C14 14 30 4 50 10 C44 18 42 28 44 40 Z" fill="#e0263f"/>' +
-        '<path d="M50 10 C44 18 42 28 44 40 L36 40 C36 28 40 16 50 10Z" fill="#b11b31"/>' +
-        '<rect x="2" y="36" width="46" height="10" rx="5" fill="#f4f6fb"/><circle cx="51" cy="9" r="6" fill="#f4f6fb"/></svg>';
+    // Shapka: qaytarmasi (oq) logoning tepa qismini o'raydi, uchi va popugi o'ngga osilib turadi
+    var HAT = '<svg viewBox="0 0 100 80" aria-hidden="true">' +
+        '<path d="M14 62 C18 34 34 12 58 8 C74 6 86 14 90 30 C84 24 76 24 72 30 C76 40 80 52 84 62 Z" fill="#e0263f"/>' +
+        '<path d="M58 8 C74 6 86 14 90 30 C84 24 76 24 72 30 C76 40 80 52 84 62 L70 62 C68 44 64 26 58 8 Z" fill="#b11b31"/>' +
+        '<path d="M22 50 C28 34 40 22 54 16" stroke="rgba(255,255,255,.25)" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+        '<rect x="4" y="56" width="92" height="18" rx="9" fill="#f4f6fb"/>' +
+        '<rect x="4" y="66" width="92" height="8" rx="4" fill="#d9dfea"/>' +
+        '<circle cx="90" cy="32" r="9" fill="#f4f6fb"/><circle cx="92" cy="35" r="5" fill="#d9dfea"/></svg>';
 
     function garland(header) {
         var g = header.querySelector(":scope > .xm-garland");
@@ -52,19 +57,26 @@
         if (getComputedStyle(host).position === "static") host.style.position = "relative";
         var h = logo.__xmHat;
         if (!h) {
-            h = document.createElement("span");
+            // span emas: ba'zi sahifalar logo yonidagi span'larni yashiradi
+            h = document.createElement("i");
             h.className = "xm-hat";
             h.innerHTML = HAT;
             host.appendChild(h);
             logo.__xmHat = h;
         }
-        var size = logo.offsetWidth * 0.95;
-        // Logo ekranning eng tepasida bo'lsa — shapka ekrandan chiqib ketmasin (biroz pastroq va kichikroq)
+        // Qaytarma logoning tepa chetidan biroz pastda — shapka boshga kiyilgandek turadi
+        var w = logo.offsetWidth, lh = logo.offsetHeight || w;
+        var size = w * 1.12, hatH = size * 0.8, brim = 0.81;   // qaytarma markazi — shapka balandligining 81% ida
+        var overlap = 0.16;                                     // qaytarma logoning yuqori 16% ini yopadi
+        var lift = hatH * brim - lh * overlap;
+        // Logo ekranning eng tepasida bo'lsa — shapka chiqib ketmasin: chuqurroq kiyiladi va biroz kichrayadi
         var room = logo.getBoundingClientRect().top + window.scrollY;
-        var lift = size * 0.52;
-        if (room < lift) { size = logo.offsetWidth * 0.8; lift = Math.max(room - 2, size * 0.3); }
+        if (room < lift) {
+            overlap = 0.26; size = w * 1.0; hatH = size * 0.8;
+            lift = Math.min(hatH * brim - lh * overlap, Math.max(room - 1, 0));
+        }
         h.style.width = size + "px";
-        h.style.left = (logo.offsetLeft - size * 0.22) + "px";
+        h.style.left = (logo.offsetLeft + (w - size) / 2 + w * 0.04) + "px";
         h.style.top = (logo.offsetTop - lift) + "px";
         h.firstChild.style.width = "100%";
     }
